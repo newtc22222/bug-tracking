@@ -24,6 +24,9 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
+# Prisma CLI in an isolated dir so migrations can run at startup
+RUN mkdir /prisma-cli && cd /prisma-cli && npm init -y >/dev/null && npm install prisma@6.19.3 --no-audit --no-fund
+
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "node /prisma-cli/node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma && node server.js"]
